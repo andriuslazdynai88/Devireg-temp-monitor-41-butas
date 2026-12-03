@@ -1,27 +1,27 @@
 # DEVIreg temperatūrų stebėjimas – 41 butas
 
-Viešas tik skaitymui skirtas temperatūrų puslapis. Termostatus susiesi ir duomenis atnaujinsi per GitHub Actions – Python savo kompiuteryje nereikia.
+Viešas tik skaitymui skirtas temperatūrų puslapis. Termostatus susiesi ir duomenis atnaujinsi per GitHub Actions – nuolat veikiančio kompiuterio nereikia.
 
-## 1. Sukurk du GitHub Secrets
+## 1. Patikrink GitHub Secret
 
-Atidaryk **Settings → Secrets and variables → Actions → New repository secret**.
+Atidaryk **Settings → Secrets and variables → Actions**.
 
-Sukurk šiuos du slaptus įrašus:
+Turi būti sukurtas:
+- **Name:** `CONFIG_ENCRYPTION_PASSWORD`
+- **Value:** unikalus slaptažodis, bent 20 simbolių. Išsisaugok jį saugiai – jo reikės ir poravimo kodui užšifruoti, ir konfigūracijai iššifruoti.
 
-1. **Name:** `DEVISMART_PAIRING_CODE`
-   **Value:** laikinas kodas, kurį sugeneruosi DEVI Smart programėlėje: Settings → Share house. Įvesk kodą tik į šį GitHub Secret, ne į viešą failą ar pokalbį.
-2. **Name:** `CONFIG_ENCRYPTION_PASSWORD`
-   **Value:** sugalvok ilgą, unikalų slaptažodį – bent 20 simbolių. Išsisaugok jį saugiai. Jis reikalingas užšifruotai termostatų konfigūracijai iššifruoti.
+Senojo `DEVISMART_PAIRING_CODE` Secret nebereikia; jį gali ištrinti.
 
 ## 2. Susiek termostatus
 
-1. DEVI Smart programėlėje sugeneruok laikiną Share house kodą.
-2. Įrašyk jį į `DEVISMART_PAIRING_CODE` secret.
-3. Atidaryk **Actions → Pair DEVI thermostats → Run workflow**.
-4. Palauk, kol veiksmas baigsis sėkmingai. Jis suras termostatus ir į repozitoriją įrašys tik užšifruotą konfigūraciją.
-5. Po sėkmingo susiejimo ištrink `DEVISMART_PAIRING_CODE` secret. Jo daugiau nebereikės.
+1. Iš anksto atsidaryk poravimo puslapį: https://andriuslazdynai88.github.io/Devireg-temp-monitor-41-butas/pair-code.html
+2. Įvesk savo `CONFIG_ENCRYPTION_PASSWORD` ir, kai būsi pasiruošęs, sugeneruok DEVI programėlėje **Settings → Share house** kodą.
+3. Poravimo puslapyje įklijuok laikiną kodą ir spausk **Encrypt code**. Puslapis užšifruoja kodą tavo naršyklėje; pats kodas į GitHub nesiunčiamas.
+4. Nukopijuok užšifruotą reikšmę.
+5. GitHub atidaryk **Actions → Pair DEVI thermostats → Run workflow**, į lauką `encrypted_code` įklijuok reikšmę ir paleisk.
+6. DEVI programėlę palik atidarytą **Share house** ekrane, kol poravimas baigsis.
 
-**Niekada neįkelk nešifruoto devismart.json į repozitoriją.** Viešame repozitorijoje bus tik užšifruotas failas `docs/devismart.enc`.
+GitHub viešai rodys tik užšifruotą reikšmę, ne patį laikiną kodą. Eilėje laukiantys 20 sekundžių dabar nebereikalauja papildomai keisti GitHub Secret. Vis tiek paleisk workflow iškart po užšifravimo, nes DEVI kodas galioja ribotą laiką.
 
 ## 3. Įjunk GitHub Pages
 
@@ -33,13 +33,13 @@ Atidaryk **Settings → Pages**:
 
 Puslapis: https://andriuslazdynai88.github.io/Devireg-temp-monitor-41-butas/
 
-## 4. Paleisk pirmą temperatūrų nuskaitymą
+## 4. Paleisk temperatūrų nuskaitymą
 
 Atidaryk **Actions → Update DEVI temperatures → Run workflow**. Vėliau temperatūros bus atnaujinamos automatiškai maždaug kas 15 min. GitHub gali vykdymą atidėti.
 
 ## Svarbu
 
-- Temperatūrų puslapis viešas – jį gali matyti kiekvienas, turintis nuorodą.
+- Temperatūrų puslapis viešas – jį gali matyti kiekvienas.
 - Puslapyje nėra termostatų valdymo funkcijų.
-- `CONFIG_ENCRYPTION_PASSWORD` neprarask: be jo konfigūracijos nebus galima iššifruoti.
+- `CONFIG_ENCRYPTION_PASSWORD` neprarask.
 - Naudojama neoficiali DEVI Smart biblioteka; Danfoss protokolo pakeitimai gali ją sugadinti.
