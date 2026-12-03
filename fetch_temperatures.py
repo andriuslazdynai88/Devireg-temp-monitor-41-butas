@@ -4,7 +4,8 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pydevismart import DeviSmartDevice, GridManager
+from pydevismart import DeviSmartDevice
+from pydevismart.manager import GridManager
 
 
 async def main():
