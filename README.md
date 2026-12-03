@@ -1,48 +1,45 @@
 # DEVIreg temperatūrų stebėjimas – 41 butas
 
-Viešas, tik skaitymui skirtas DEVIreg Smart termostatų temperatūrų puslapis. Duomenis kas 15 min. bando atnaujinti GitHub Actions; GitHub gali vykdymą atidėti.
+Viešas tik skaitymui skirtas temperatūrų puslapis. Termostatus susiesi ir duomenis atnaujinsi per GitHub Actions – Python savo kompiuteryje nereikia.
 
-## 1. Vieną kartą susiek termostatus
+## 1. Sukurk du GitHub Secrets
 
-Kompiuteryje, kuriame įdiegtas Python 3.12 arba naujesnis:
+Atidaryk **Settings → Secrets and variables → Actions → New repository secret**.
 
-```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python pair_devismart.py
-```
+Sukurk šiuos du slaptus įrašus:
 
-Kai programa paprašys kodo, DEVI Smart programėlėje atidaryk **Settings → Share house**, sugeneruok laikiną kodą ir įvesk jį terminale. Sukuriamas `devismart.json` failas su privačiu raktu ir termostatų ID.
+1. **Name:** `DEVISMART_PAIRING_CODE`
+   **Value:** laikinas kodas, kurį sugeneruosi DEVI Smart programėlėje: Settings → Share house. Įvesk kodą tik į šį GitHub Secret, ne į viešą failą ar pokalbį.
+2. **Name:** `CONFIG_ENCRYPTION_PASSWORD`
+   **Value:** sugalvok ilgą, unikalų slaptažodį – bent 20 simbolių. Išsisaugok jį saugiai. Jis reikalingas užšifruotai termostatų konfigūracijai iššifruoti.
 
-**Svarbu:** `devismart.json` yra slaptas prisijungimo raktas. Nesiųsk jo el. paštu, nekelk į GitHub ir nesiųsk į pokalbį.
+## 2. Susiek termostatus
 
-## 2. Įrašyk konfigūraciją į GitHub Secrets
+1. DEVI Smart programėlėje sugeneruok laikiną Share house kodą.
+2. Įrašyk jį į `DEVISMART_PAIRING_CODE` secret.
+3. Atidaryk **Actions → Pair DEVI thermostats → Run workflow**.
+4. Palauk, kol veiksmas baigsis sėkmingai. Jis suras termostatus ir į repozitoriją įrašys tik užšifruotą konfigūraciją.
+5. Po sėkmingo susiejimo ištrink `DEVISMART_PAIRING_CODE` secret. Jo daugiau nebereikės.
 
-1. Repozitorijoje atidaryk **Settings → Secrets and variables → Actions**.
-2. Spausk **New repository secret**.
-3. Name: `DEVISMART_CONFIG`.
-4. Value: atidaryk `devismart.json`, nukopijuok visą turinį ir įklijuok į Value. Išsaugok.
-5. Savo kompiuteryje ištrink `devismart.json` ir, jei reikia, išvalyk šiukšlinę.
+**Niekada neįkelk nešifruoto devismart.json į repozitoriją.** Viešame repozitorijoje bus tik užšifruotas failas `docs/devismart.enc`.
 
 ## 3. Įjunk GitHub Pages
 
-1. Repozitorijoje atidaryk **Settings → Pages**.
-2. **Build and deployment → Deploy from a branch**.
-3. Branch: `main`; Folder: `/docs`; spausk **Save**.
+Atidaryk **Settings → Pages**:
+- Source: **Deploy from a branch**
+- Branch: **main**
+- Folder: **/docs**
+- Spausk **Save**.
 
-Puslapio adresas:
-`https://andriuslazdynai88.github.io/Devireg-temp-monitor-41-butas/`
+Puslapis: https://andriuslazdynai88.github.io/Devireg-temp-monitor-41-butas/
 
-## 4. Paleisk pirmą atnaujinimą
+## 4. Paleisk pirmą temperatūrų nuskaitymą
 
-Atidaryk **Actions → Update DEVI temperatures → Run workflow**. Kai veiksmas baigsis sėkmingai, atidaryk **Settings → Pages** ir puslapio nuorodą.
+Atidaryk **Actions → Update DEVI temperatures → Run workflow**. Vėliau temperatūros bus atnaujinamos automatiškai maždaug kas 15 min. GitHub gali vykdymą atidėti.
 
-## Privatumas ir apribojimai
+## Svarbu
 
-- Puslapis viešas: jį galės peržiūrėti bet kas, kas ras adresą. `noindex` tik prašo paieškos sistemų jo neindeksuoti; tai nėra apsauga.
-- Slaptas DEVIreg raktas laikomas GitHub Actions Secret, o ne viešame faile.
+- Temperatūrų puslapis viešas – jį gali matyti kiekvienas, turintis nuorodą.
 - Puslapyje nėra termostatų valdymo funkcijų.
-- Atnaujinimas vykdomas apytiksliai kas 15 min., bet GitHub Actions tvarkaraštis negarantuoja tikslaus laiko.
-- Naudojama neoficiali `pydevismart` biblioteka; Danfoss protokolo pakeitimai gali ją sugadinti.
+- `CONFIG_ENCRYPTION_PASSWORD` neprarask: be jo konfigūracijos nebus galima iššifruoti.
+- Naudojama neoficiali DEVI Smart biblioteka; Danfoss protokolo pakeitimai gali ją sugadinti.
