@@ -2,11 +2,6 @@ name: Pair DEVI thermostats
 
 on:
   workflow_dispatch:
-    inputs:
-      encrypted_code:
-        description: "Encrypted DEVI Share house code (create it at the pairing helper page)"
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -23,7 +18,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Pair thermostats and encrypt configuration
         env:
-          DEVISMART_PAIRING_CODE_ENCRYPTED: ${{ inputs.encrypted_code }}
+          DEVISMART_PAIRING_CODE: ${{ secrets.DEVISMART_PAIRING_CODE }}
           CONFIG_ENCRYPTION_PASSWORD: ${{ secrets.CONFIG_ENCRYPTION_PASSWORD }}
         run: python pair_in_github.py
       - name: Save encrypted configuration
