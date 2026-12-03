@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>DEVIreg – temperatūros</title>
+  <style>
+    :root{color-scheme:light dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+    body{max-width:900px;margin:0 auto;padding:24px 16px 48px;background:Canvas;color:CanvasText}
+    h1{font-size:1.6rem;margin-bottom:6px}.muted{opacity:.7}
+    #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+    .card{border:1px solid color-mix(in srgb,CanvasText 18%,transparent);border-radius:14px;padding:18px}
+    .name{font-weight:650;font-size:1.1rem}.temp{font-size:2.2rem;font-weight:700;margin:12px 0}
+    .line{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.status{font-size:.9rem}
+    .error{padding:14px;border:1px solid #b66;border-radius:10px;margin-top:18px}
+  </style>
+</head>
+<body>
+  <h1>DEVIreg temperatūrų stebėjimas</h1>
+  <div class="muted">Tik peržiūra. Temperatūrų keisti šiame puslapyje negalima.</div>
+  <div id="updated" class="muted" style="margin-top:8px">Kraunama…</div>
+  <main id="cards"></main>
+  <div id="error" role="status"></div>
+  <script>
+    const fmt = v => typeof v === 'number' ? v.toFixed(1) + ' °C' : '—';
+    async function load(){
+      try{
+        const r=await fetch('data.json?ts='+Date.now(),{cache:'no-store'});
+        if(!r.ok) throw new Error('Nepavyko gauti duomenų ('+r.status+').');
+        const d=await r.json();
+        document.getElementById('updated').textContent='Duomenys atnaujinti: '+new Date(d.updated_utc).toLocaleString('lt-LT',{timeZone:'Europe/Vilnius'});
+        document.getElementById('cards').innerHTML='';
+        for(const t of d.thermostats||[]){
+          const el=document.createElement('section');el.className='card';
+          const name=document.createElement('div');name.className='name';name.textContent=t.name||'Termostatas';el.append(name);
+          const temp=document.createElement('div');temp.className='temp';temp.textContent=fmt(t.current_temperature);el.append(temp);
+          const status=document.createElement('div');status.className='status';status.textContent=t.connected?'Prisijungęs':'Neprisijungęs';el.append(status);
+          for(const [label,value] of [['Kambario temperatūra',fmt(t.room_temperature)],['Grindų temperatūra',fmt(t.floor_temperature)],['Nustatyta temperatūra',fmt(t.target_temperature)],['Šildo',t.heating===true?'Taip':t.heating===false?'Ne':'—']]){
+            const row=document.createElement('div');row.className='line';const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=value;row.append(a,b);el.append(row);
+          }
+          document.getElementById('cards').append(el);
+        }
+        document.getElementById('error').textContent='';
+      }catch(e){document.getElementById('error').className='error';document.getElementById('error').textContent=e.message;}
+    }
+    load();setInterval(load,60000);
+  </script>
+</body>
+</html>
