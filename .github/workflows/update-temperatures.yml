@@ -12,17 +12,15 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Read thermostat temperatures
         env:
-          DEVISMART_CONFIG: ${{ secrets.DEVISMART_CONFIG }}
+          CONFIG_ENCRYPTION_PASSWORD: ${{ secrets.CONFIG_ENCRYPTION_PASSWORD }}
         run: python fetch_temperatures.py
       - name: Publish latest readings
         run: |
