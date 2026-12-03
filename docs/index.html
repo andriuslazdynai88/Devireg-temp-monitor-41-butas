@@ -18,7 +18,6 @@
 </head>
 <body>
   <h1>DEVIreg temperatūrų stebėjimas</h1>
-  <div class="muted">Tik peržiūra. Temperatūrų keisti šiame puslapyje negalima.</div>
   <div id="updated" class="muted" style="margin-top:8px">Kraunama…</div>
   <main id="cards"></main>
   <div id="error" role="status"></div>
@@ -29,14 +28,14 @@
         const r=await fetch('data.json?ts='+Date.now(),{cache:'no-store'});
         if(!r.ok) throw new Error('Nepavyko gauti duomenų ('+r.status+').');
         const d=await r.json();
-        document.getElementById('updated').textContent='Duomenys atnaujinti: '+new Date(d.updated_utc).toLocaleString('lt-LT',{timeZone:'Europe/Vilnius'});
+        document.getElementById('updated').textContent=new Date(d.updated_utc).toLocaleString('lt-LT',{timeZone:'Europe/Vilnius'});
         document.getElementById('cards').innerHTML='';
         for(const t of d.thermostats||[]){
           const el=document.createElement('section');el.className='card';
           const name=document.createElement('div');name.className='name';name.textContent=t.name||'Termostatas';el.append(name);
           const temp=document.createElement('div');temp.className='temp';temp.textContent=fmt(t.current_temperature);el.append(temp);
           const status=document.createElement('div');status.className='status';status.textContent=t.connected?'Prisijungęs':'Neprisijungęs';el.append(status);
-          for(const [label,value] of [['Kambario temperatūra',fmt(t.room_temperature)],['Grindų temperatūra',fmt(t.floor_temperature)],['Nustatyta temperatūra',fmt(t.target_temperature)],['Šildo',t.heating===true?'Taip':t.heating===false?'Ne':'—']]){
+          for(const [label,value] of [['Kambario temperatūra',fmt(t.room_temperature)],['Grindų temperatūra',fmt(t.floor_temperature)],['Šildo',t.heating===true?'Taip':t.heating===false?'Ne':'—']]){
             const row=document.createElement('div');row.className='line';const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=value;row.append(a,b);el.append(row);
           }
           document.getElementById('cards').append(el);
