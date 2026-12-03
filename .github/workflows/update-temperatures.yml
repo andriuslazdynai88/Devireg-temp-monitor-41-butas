@@ -3,7 +3,7 @@ name: DEVI temperature monitor
 on:
   # Update readings once per hour, at minute 10.
   schedule:
-    - cron: "10 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
   # A workflow-file commit also starts a run immediately.
   # Data/status commits do not match this path, so this cannot loop.
