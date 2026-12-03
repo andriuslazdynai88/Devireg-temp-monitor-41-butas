@@ -1,7 +1,7 @@
 name: DEVI temperature monitor
 
 on:
-  # Update readings once per hour, at minute 10.
+  # Update readings once per hour, at minute 47.
   schedule:
     - cron: "47 * * * *"
   workflow_dispatch:
