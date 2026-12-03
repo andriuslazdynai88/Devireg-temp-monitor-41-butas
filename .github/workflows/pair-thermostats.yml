@@ -1,0 +1,30 @@
+name: Pair DEVI thermostats
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Pair thermostats and encrypt configuration
+        env:
+          DEVISMART_PAIRING_CODE: ${{ secrets.DEVISMART_PAIRING_CODE }}
+          CONFIG_ENCRYPTION_PASSWORD: ${{ secrets.CONFIG_ENCRYPTION_PASSWORD }}
+        run: python pair_in_github.py
+      - name: Save encrypted configuration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/devismart.enc
+          git commit -m "Save encrypted DEVI configuration"
+          git push
