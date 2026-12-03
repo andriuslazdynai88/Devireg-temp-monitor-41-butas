@@ -1,9 +1,9 @@
 name: DEVI temperature monitor
 
 on:
-  # GitHub minimum supported schedule interval is 5 minutes.
+  # Update readings once per hour, at minute 10.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "10 * * * *"
   workflow_dispatch:
   # A workflow-file commit also starts a run immediately.
   # Data/status commits do not match this path, so this cannot loop.
