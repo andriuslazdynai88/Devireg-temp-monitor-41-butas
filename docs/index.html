@@ -4,44 +4,91 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>DEVIreg – temperatūros</title>
+  <meta name="theme-color" content="#101714">
+  <title>DEVIreg – 41 butas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:light dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-    body{max-width:900px;margin:0 auto;padding:24px 16px 48px;background:Canvas;color:CanvasText}
-    h1{font-size:1.6rem;margin-bottom:6px}.muted{opacity:.7}
-    #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
-    .card{border:1px solid color-mix(in srgb,CanvasText 18%,transparent);border-radius:14px;padding:18px}
-    .name{font-weight:650;font-size:1.1rem}.temp{font-size:2.2rem;font-weight:700;margin:12px 0}
-    .line{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.status{font-size:.9rem}
-    .error{padding:14px;border:1px solid #b66;border-radius:10px;margin-top:18px}
+    :root{color-scheme:dark;--bg:#101714;--panel:#19231e;--panel2:#202d26;--line:#35463b;--muted:#91a397;--text:#e5eee7;--lcd:#c7f36b;--lcd-dim:#78934a;--red:#ff8177;--blue:#8dc9ff}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:34px 18px 48px;background:radial-gradient(ellipse at 50% -20%,#2b3d30 0%,var(--bg) 58%);color:var(--text);font-family:'Rajdhani',Arial,sans-serif}
+    .wrap{max-width:1080px;margin:0 auto}
+    header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:4px 2px 22px;border-bottom:1px solid var(--line)}
+    .eyebrow{font:600 .72rem 'Orbitron',monospace;letter-spacing:.22em;color:var(--lcd-dim);text-transform:uppercase;margin-bottom:9px}
+    h1{font:600 clamp(1.25rem,3vw,1.9rem) 'Orbitron',monospace;letter-spacing:.035em;margin:0;color:#f0f5ef}
+    .updated{text-align:right;color:var(--muted);font:600 .9rem 'Rajdhani',sans-serif}
+    #updated{font:600 1rem 'Orbitron',monospace;color:var(--lcd);margin-top:5px;letter-spacing:.04em}
+    #cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+    .card{position:relative;overflow:hidden;background:linear-gradient(155deg,#202d26,var(--panel) 62%);border:1px solid var(--line);border-radius:8px;padding:20px;box-shadow:0 12px 32px #0005}
+    .card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--lcd-dim)}
+    .card.offline:before{background:var(--red)}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid #35463b}
+    .name{font:600 1.02rem 'Orbitron',monospace;letter-spacing:.04em}
+    .wifi{display:flex;align-items:center;gap:6px;color:var(--lcd);font:700 .76rem 'Orbitron',monospace}
+    .wifi.off{color:var(--red)}
+    .wifi svg{width:17px;height:17px}
+    .readout{margin:19px 0 17px;padding:16px 13px 13px;background:#0d1712;border:1px solid #3b5135;border-radius:5px;box-shadow:inset 0 0 22px #0008}
+    .readout-label{font:600 .68rem 'Orbitron',monospace;letter-spacing:.14em;color:var(--lcd-dim);text-transform:uppercase}
+    .temp{font:600 clamp(2.7rem,5vw,3.8rem) 'Orbitron',monospace;letter-spacing:-.055em;line-height:1.15;color:var(--lcd);text-shadow:0 0 15px #b5f45a35;margin-top:8px;font-variant-numeric:tabular-nums}
+    .unit{font-size:.42em;letter-spacing:0;color:#a8c879;margin-left:4px}
+    .details{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .detail{padding:11px 12px;background:#ffffff06;border:1px solid #ffffff0d;border-radius:4px}
+    .detail-label{display:block;color:var(--muted);font:600 .72rem 'Orbitron',monospace;letter-spacing:.045em;margin-bottom:7px}
+    .detail-value{font:700 1.25rem 'Orbitron',monospace;color:#e3ece4;font-variant-numeric:tabular-nums}
+    .bottom{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+    .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:3px;background:#c7f36b12;border:1px solid #c7f36b35;color:var(--lcd);font:700 .76rem 'Orbitron',monospace;letter-spacing:.025em}
+    .pill.no{background:#ff817711;border-color:#ff817744;color:var(--red)}
+    .dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+    .error{padding:14px;border:1px solid #b66;border-radius:6px;margin-top:18px;color:#ffaaa3}
+    footer{margin-top:20px;color:#718277;font:500 .78rem 'Orbitron',monospace;letter-spacing:.04em;text-align:center}
+    @media(max-width:800px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){body{padding:24px 13px 34px}#cards{grid-template-columns:1fr;gap:13px}.card{padding:17px}.updated{text-align:left}header{align-items:flex-start;flex-direction:column;gap:14px}.temp{font-size:3.5rem}}
   </style>
 </head>
 <body>
-  <h1>DEVIreg temperatūrų stebėjimas – 41 butas</h1>
-  <div id="updated" class="muted" style="margin-top:8px">Kraunama…</div>
-  <main id="cards"></main>
-  <div id="error" role="status"></div>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Wi-Fi thermostat monitor</div>
+        <h1>DEVIreg · 41 butas</h1>
+      </div>
+      <div class="updated">PASKUTINIS ATNAUJINIMAS<div id="updated">KRAUNAMA…</div></div>
+    </header>
+    <main id="cards" aria-live="polite"></main>
+    <div id="error" role="status"></div>
+    <footer>DEVI SMART · TEMPERATŪRŲ STEBĖJIMAS</footer>
+  </div>
   <script>
-    const fmt = v => typeof v === 'number' ? v.toFixed(1) + ' °C' : '—';
+    const fmt = v => typeof v === 'number' ? v.toFixed(1) : '—';
+    const wifiIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9a11 11 0 0 1 14 0"/><path d="M8 12a6.5 6.5 0 0 1 8 0"/><path d="M11 15a2 2 0 0 1 2 0"/><path d="M12 19h.01"/></svg>';
+    function make(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
     async function load(){
       try{
         const r=await fetch('data.json?ts='+Date.now(),{cache:'no-store'});
         if(!r.ok) throw new Error('Nepavyko gauti duomenų ('+r.status+').');
         const d=await r.json();
         document.getElementById('updated').textContent=new Date(d.updated_utc).toLocaleString('lt-LT',{timeZone:'Europe/Vilnius'});
-        document.getElementById('cards').innerHTML='';
+        const cards=document.getElementById('cards');cards.replaceChildren();
         for(const t of d.thermostats||[]){
-          const el=document.createElement('section');el.className='card';
-          const name=document.createElement('div');name.className='name';name.textContent=t.name||'Termostatas';el.append(name);
-          const temp=document.createElement('div');temp.className='temp';temp.textContent=fmt(t.current_temperature);el.append(temp);
-          const status=document.createElement('div');status.className='status';status.textContent=t.connected?'Prisijungęs':'Neprisijungęs';el.append(status);
-          for(const [label,value] of [['Kambario temperatūra',fmt(t.room_temperature)],['Grindų temperatūra',fmt(t.floor_temperature)],['Šildo',t.heating===true?'Taip':t.heating===false?'Ne':'—']]){
-            const row=document.createElement('div');row.className='line';const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=value;row.append(a,b);el.append(row);
+          const online=t.connected===true,el=make('section','card'+(online?'':' offline'));
+          const top=make('div','top'),name=make('div','name',t.name||'DEVIreg');
+          const wifi=make('div','wifi'+(online?'':' off'));wifi.innerHTML=wifiIcon;wifi.append(document.createTextNode(online?'WI-FI OK':'OFFLINE'));
+          top.append(name,wifi);el.append(top);
+          const readout=make('div','readout');readout.append(make('div','readout-label','KAMBARIO TEMPERATŪRA'));
+          const temp=make('div','temp');temp.append(document.createTextNode(fmt(t.room_temperature)),Object.assign(document.createElement('span'),{className:'unit',textContent:'°C'}));readout.append(temp);el.append(readout);
+          const details=make('div','details');
+          for(const [label,value] of [['GRINDŲ TEMP.',fmt(t.floor_temperature)+' °C'],['RODOMA TEMP.',fmt(t.current_temperature)+' °C']]){
+            const box=make('div','detail');box.append(make('span','detail-label',label),make('strong','detail-value',value));details.append(box);
           }
-          document.getElementById('cards').append(el);
+          el.append(details);
+          const bottom=make('div','bottom');
+          const heat=make('div','pill'+(t.heating===true?'':' no'));heat.append(make('span','dot'),document.createTextNode(t.heating===true?'ŠILDO':'NEŠILDO'));
+          const state=make('div','pill'+(online?'':' no'),t.control_state?String(t.control_state).toUpperCase():'BŪSENA —');
+          bottom.append(heat,state);el.append(bottom);cards.append(el);
         }
         document.getElementById('error').textContent='';
-      }catch(e){document.getElementById('error').className='error';document.getElementById('error').textContent=e.message;}
+      }catch(e){const error=document.getElementById('error');error.className='error';error.textContent=e.message;}
     }
     load();setInterval(load,60000);
   </script>
