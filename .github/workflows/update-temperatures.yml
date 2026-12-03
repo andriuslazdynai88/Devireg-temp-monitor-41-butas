@@ -1,6 +1,7 @@
-name: Update DEVI temperatures
+name: DEVI temperature monitor
 
 on:
+  # GitHub minimum supported schedule interval is 5 minutes.
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
@@ -9,72 +10,132 @@ permissions:
   contents: write
 
 concurrency:
-  group: devi-temperature-update
+  group: devi-temperature-monitor
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Check whether readings are stale
-        id: freshness
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies (retry up to 3 times)
+        id: install
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Dependency installation attempt $attempt/3"
+            if python -m pip install --upgrade pip && python -m pip install -r requirements.txt; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+          done
+          echo "Dependency installation failed after 3 attempts."
+          exit 1
+
+      - name: Fetch and validate thermostat readings (retry up to 3 times)
+        id: fetch
+        if: steps.install.outcome == 'success'
+        shell: bash
         env:
+          CONFIG_ENCRYPTION_PASSWORD: ${{ secrets.CONFIG_ENCRYPTION_PASSWORD }}
+        run: |
+          for attempt in 1 2 3; do
+            echo "DEVI fetch attempt $attempt/3"
+            if python fetch_temperatures.py; then
+              if python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime
+
+          data = json.loads(Path("docs/data.json").read_text(encoding="utf-8"))
+          stamp = data.get("updated_utc")
+          thermostats = data.get("thermostats", [])
+          assert stamp, "Missing updated_utc"
+          datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+          assert len(thermostats) == 3, f"Expected 3 thermostats, got {len(thermostats)}"
+          assert any(item.get("connected") for item in thermostats), "No thermostat is connected"
+          print("Validated readings for all 3 thermostats.")
+          PY
+              then
+                exit 0
+              fi
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 25; fi
+          done
+          echo "DEVI fetch/validation failed after 3 attempts."
+          exit 1
+
+      - name: Publish readings and write automation heartbeat
+        if: always()
+        shell: bash
+        env:
+          FETCH_OUTCOME: ${{ steps.fetch.outcome }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
           EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           python - <<'PY'
           import json
           import os
           from datetime import datetime, timezone
+          from pathlib import Path
 
-          force = os.environ.get("EVENT_NAME") == "workflow_dispatch"
-          path = "docs/data.json"
-          stale = True
-          age_minutes = None
-
-          try:
-              with open(path, encoding="utf-8") as file:
-                  data = json.load(file)
-              stamp = data.get("updated_utc")
-              if stamp:
-                  updated = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-                  if updated.tzinfo is None:
-                      updated = updated.replace(tzinfo=timezone.utc)
-                  age_minutes = (datetime.now(timezone.utc) - updated).total_seconds() / 60
-                  stale = age_minutes >= 15
-          except (OSError, ValueError, TypeError, json.JSONDecodeError):
-              stale = True
-
-          should_update = force or stale
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"should_update={'true' if should_update else 'false'}\n")
-
-          if force:
-              print("Manual launch: forcing temperature refresh.")
-          elif stale:
-              age = "unknown" if age_minutes is None else f"{age_minutes:.1f} minutes"
-              print(f"Readings are stale ({age}); forcing temperature refresh.")
-          else:
-              print(f"Readings are fresh ({age_minutes:.1f} minutes old); skipping DEVI fetch.")
+          fetch = os.environ.get("FETCH_OUTCOME", "unknown")
+          install = os.environ.get("INSTALL_OUTCOME", "unknown")
+          status = "success" if fetch == "success" else "failure"
+          report = {
+              "checked_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+              "status": status,
+              "fetch_outcome": fetch,
+              "install_outcome": install,
+              "event": os.environ.get("EVENT_NAME"),
+              "schedule": os.environ.get("SCHEDULE") or None,
+              "run_id": os.environ.get("RUN_ID"),
+              "run_attempt": os.environ.get("RUN_ATTEMPT"),
+          }
+          Path("docs/automation-status.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, ensure_ascii=False))
           PY
 
-      - name: Install dependencies
-        if: steps.freshness.outputs.should_update == 'true'
-        run: pip install -r requirements.txt
-
-      - name: Read thermostat temperatures
-        if: steps.freshness.outputs.should_update == 'true'
-        env:
-          CONFIG_ENCRYPTION_PASSWORD: ${{ secrets.CONFIG_ENCRYPTION_PASSWORD }}
-        run: python fetch_temperatures.py
-
-      - name: Publish latest readings
-        if: steps.freshness.outputs.should_update == 'true'
-        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data.json
-          git diff --cached --quiet || git commit -m "Update thermostat temperatures"
-          git push
+
+          git add docs/automation-status.json
+          if [ "$FETCH_OUTCOME" = "success" ]; then
+            git add docs/data.json
+          fi
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update DEVI readings and automation heartbeat"
+            for attempt in 1 2 3; do
+              if git push; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Git push failed after 3 attempts."
+                exit 1
+              fi
+              git pull --rebase origin main
+              sleep 10
+            done
+          fi
+
+          if [ "$FETCH_OUTCOME" != "success" ]; then
+            echo "DEVI update failed. See previous step logs and docs/automation-status.json."
+            exit 1
+          fi
