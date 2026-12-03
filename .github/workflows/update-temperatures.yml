@@ -5,6 +5,13 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  # A workflow-file commit also starts a run immediately.
+  # Data/status commits do not match this path, so this cannot loop.
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/update-temperatures.yml"
 
 permissions:
   contents: write
