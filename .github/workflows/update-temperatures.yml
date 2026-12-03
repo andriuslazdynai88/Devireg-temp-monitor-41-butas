@@ -2,27 +2,76 @@ name: Update DEVI temperatures
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: devi-temperature-update
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+
+      - name: Check whether readings are stale
+        id: freshness
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+
+          force = os.environ.get("EVENT_NAME") == "workflow_dispatch"
+          path = "docs/data.json"
+          stale = True
+          age_minutes = None
+
+          try:
+              with open(path, encoding="utf-8") as file:
+                  data = json.load(file)
+              stamp = data.get("updated_utc")
+              if stamp:
+                  updated = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+                  if updated.tzinfo is None:
+                      updated = updated.replace(tzinfo=timezone.utc)
+                  age_minutes = (datetime.now(timezone.utc) - updated).total_seconds() / 60
+                  stale = age_minutes >= 15
+          except (OSError, ValueError, TypeError, json.JSONDecodeError):
+              stale = True
+
+          should_update = force or stale
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"should_update={'true' if should_update else 'false'}\n")
+
+          if force:
+              print("Manual launch: forcing temperature refresh.")
+          elif stale:
+              age = "unknown" if age_minutes is None else f"{age_minutes:.1f} minutes"
+              print(f"Readings are stale ({age}); forcing temperature refresh.")
+          else:
+              print(f"Readings are fresh ({age_minutes:.1f} minutes old); skipping DEVI fetch.")
+          PY
+
       - name: Install dependencies
+        if: steps.freshness.outputs.should_update == 'true'
         run: pip install -r requirements.txt
+
       - name: Read thermostat temperatures
+        if: steps.freshness.outputs.should_update == 'true'
         env:
           CONFIG_ENCRYPTION_PASSWORD: ${{ secrets.CONFIG_ENCRYPTION_PASSWORD }}
         run: python fetch_temperatures.py
+
       - name: Publish latest readings
+        if: steps.freshness.outputs.should_update == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
