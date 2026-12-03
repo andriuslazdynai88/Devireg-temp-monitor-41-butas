@@ -3,7 +3,8 @@ import asyncio
 import json
 from pathlib import Path
 
-from pydevismart import GridManager, create_private_key, pair_and_fetch_config
+from pydevismart import create_private_key, pair_and_fetch_config
+from pydevismart.manager import GridManager
 
 
 async def main():
