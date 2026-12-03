@@ -1,1 +1,2 @@
 git+https://github.com/narolski/devismart.git
+cryptography>=42.0.0
