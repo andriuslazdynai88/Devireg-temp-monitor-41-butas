@@ -1,10 +1,10 @@
 {
-  "checked_utc": "2026-12-04T14:44:09+00:00",
+  "checked_utc": "2026-12-04T14:52:15+00:00",
   "status": "success",
   "fetch_outcome": "success",
   "install_outcome": "success",
-  "event": "workflow_dispatch",
-  "schedule": null,
-  "run_id": "47357004082",
+  "event": "schedule",
+  "schedule": "47 * * * *",
+  "run_id": "47358495691",
   "run_attempt": "1"
 }
