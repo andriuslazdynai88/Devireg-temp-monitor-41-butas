@@ -1,12 +1,12 @@
 {
-  "updated_utc": "2026-12-06T11:37:46+00:00",
+  "updated_utc": "2026-12-06T12:39:04+00:00",
   "thermostats": [
     {
       "name": "Svetainė",
       "connected": true,
-      "room_temperature": 19.64,
-      "floor_temperature": 19.5,
-      "current_temperature": 19.64,
+      "room_temperature": 19.67,
+      "floor_temperature": 19.46,
+      "current_temperature": 19.67,
       "target_temperature": 9.0,
       "heating": false,
       "control_state": "pause"
@@ -14,9 +14,9 @@
     {
       "name": "Virtuvė",
       "connected": true,
-      "room_temperature": 18.52,
-      "floor_temperature": 18.32,
-      "current_temperature": 18.52,
+      "room_temperature": 18.79,
+      "floor_temperature": 18.33,
+      "current_temperature": 18.79,
       "target_temperature": 9.0,
       "heating": false,
       "control_state": "pause"
@@ -24,9 +24,9 @@
     {
       "name": "Vonia",
       "connected": true,
-      "room_temperature": 20.21,
-      "floor_temperature": 20.13,
-      "current_temperature": 20.21,
+      "room_temperature": 20.45,
+      "floor_temperature": 20.08,
+      "current_temperature": 20.45,
       "target_temperature": 9.0,
       "heating": false,
       "control_state": "pause"
