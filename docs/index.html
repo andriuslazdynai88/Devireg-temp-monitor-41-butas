@@ -32,9 +32,9 @@
     .readout-label{font:600 .68rem 'Orbitron',monospace;letter-spacing:.14em;color:var(--lcd-dim);text-transform:uppercase}
     .temp{font:600 clamp(2.7rem,5vw,3.8rem) 'Orbitron',monospace;letter-spacing:-.055em;line-height:1.15;color:var(--lcd);text-shadow:0 0 15px #b5f45a35;margin-top:8px;font-variant-numeric:tabular-nums}
     .unit{font-size:.42em;letter-spacing:0;color:#a8c879;margin-left:4px}
-    .details{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .detail{padding:11px 12px;background:#ffffff06;border:1px solid #ffffff0d;border-radius:4px}
-    .detail-label{display:block;color:var(--muted);font:600 .72rem 'Orbitron',monospace;letter-spacing:.045em;margin-bottom:7px}
+    .details{display:grid;grid-template-columns:1fr;gap:10px}
+    .detail{padding:7px 12px;background:#ffffff06;border:1px solid #ffffff0d;border-radius:4px}
+    .detail-label{display:block;color:var(--muted);font:600 .72rem 'Orbitron',monospace;letter-spacing:.045em;margin-bottom:4px}
     .detail-value{font:700 1.25rem 'Orbitron',monospace;color:#e3ece4;font-variant-numeric:tabular-nums}
     .bottom{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
     .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:3px;background:#c7f36b12;border:1px solid #c7f36b35;color:var(--lcd);font:700 .76rem 'Orbitron',monospace;letter-spacing:.025em}
@@ -78,7 +78,7 @@
           const readout=make('div','readout');readout.append(make('div','readout-label','KAMBARIO TEMPERATŪRA'));
           const temp=make('div','temp');temp.append(document.createTextNode(fmt(t.room_temperature)),Object.assign(document.createElement('span'),{className:'unit',textContent:'°C'}));readout.append(temp);el.append(readout);
           const details=make('div','details');
-          for(const [label,value] of [['GRINDŲ TEMP.',fmt(t.floor_temperature)+' °C'],['RODOMA TEMP.',fmt(t.current_temperature)+' °C']]){
+          for(const [label,value] of [['GRINDŲ TEMP.',fmt(t.floor_temperature)+' °C']]){
             const box=make('div','detail');box.append(make('span','detail-label',label),make('strong','detail-value',value));details.append(box);
           }
           el.append(details);
