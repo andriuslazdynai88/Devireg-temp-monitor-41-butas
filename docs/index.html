@@ -78,7 +78,7 @@
           const readout=make('div','readout');readout.append(make('div','readout-label','KAMBARIO TEMPERATŪRA'));
           const temp=make('div','temp');temp.append(document.createTextNode(fmt(t.room_temperature)),Object.assign(document.createElement('span'),{className:'unit',textContent:'°C'}));readout.append(temp);el.append(readout);
           const details=make('div','details');
-          for(const [label,value] of [['GRINDŲ TEMP.',fmt(t.floor_temperature)+' °C']]){
+          for(const [label,value] of [['GRINDŲ TEMPERATŪRA',fmt(t.floor_temperature)+' °C']]){
             const box=make('div','detail');box.append(make('span','detail-label',label),make('strong','detail-value',value));details.append(box);
           }
           el.append(details);
