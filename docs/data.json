@@ -1,12 +1,12 @@
 {
-  "updated_utc": "2026-12-16T04:28:19+00:00",
+  "updated_utc": "2026-12-16T05:26:35+00:00",
   "thermostats": [
     {
       "name": "Svetainė",
       "connected": true,
-      "room_temperature": 20.38,
-      "floor_temperature": 20.56,
-      "current_temperature": 20.38,
+      "room_temperature": 20.5,
+      "floor_temperature": 20.57,
+      "current_temperature": 20.5,
       "target_temperature": 9.0,
       "heating": false,
       "control_state": "pause"
@@ -14,9 +14,9 @@
     {
       "name": "Virtuvė",
       "connected": true,
-      "room_temperature": 19.42,
-      "floor_temperature": 19.58,
-      "current_temperature": 19.42,
+      "room_temperature": 19.45,
+      "floor_temperature": 19.55,
+      "current_temperature": 19.45,
       "target_temperature": 9.0,
       "heating": false,
       "control_state": "pause"
