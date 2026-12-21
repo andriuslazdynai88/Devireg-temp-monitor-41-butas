@@ -1,12 +1,12 @@
 {
-  "updated_utc": "2026-12-21T19:32:46+00:00",
+  "updated_utc": "2026-12-21T20:23:21+00:00",
   "thermostats": [
     {
       "name": "Svetainė",
       "connected": true,
-      "room_temperature": 20.77,
-      "floor_temperature": 20.94,
-      "current_temperature": 20.77,
+      "room_temperature": 20.75,
+      "floor_temperature": 20.96,
+      "current_temperature": 20.75,
       "target_temperature": 9.0,
       "heating": false,
       "control_state": "pause"
