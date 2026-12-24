@@ -1,10 +1,10 @@
 {
-  "checked_utc": "2026-12-24T11:32:44+00:00",
+  "checked_utc": "2026-12-24T12:31:08+00:00",
   "status": "failure",
   "fetch_outcome": "failure",
   "install_outcome": "success",
   "event": "schedule",
   "schedule": "47 * * * *",
-  "run_id": "51575655466",
+  "run_id": "51584993199",
   "run_attempt": "1"
 }
